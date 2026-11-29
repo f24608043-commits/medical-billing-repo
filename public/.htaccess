@@ -1,0 +1,74 @@
+# --- Nexa Growth Solution on Hostinger (Apache) ---
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Force HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Canonical host: strip www
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+  # Live sitemap (falls back to the static sitemap.xml inside sitemap.php)
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  # Private admin pages without their own file use the admin loading shell
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^admin/ admin/index.html [L]
+  # Blog posts (one-segment URLs without their own file) open in the post loading frame,
+  # never the homepage, so nothing flashes or jumps while the article loads.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^[^/.]+/?$ _post/index.html [L]
+  # SPA fallback: real files and folders are served directly, everything else -> index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Correct types for fonts and modern images
+<IfModule mod_mime.c>
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# Gzip compression for text files (images and woff2 are already compressed)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/x-javascript application/json application/ld+json application/xml text/xml image/svg+xml application/manifest+json
+</IfModule>
+
+# Caching
+# - /assets/ files have a content hash in their name, so they can be cached for a year.
+# - Fonts never change name either; cached for a year.
+# - HTML always revalidates so new deployments show immediately.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|mjs|css|webp|avif|png|jpe?g|gif|svg|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # Files in the site root without a hash (favicon, social image, logo mark) get a shorter cache.
+  <FilesMatch "^(favicon\.png|og-image\.jpg|nexa-growth-solution-mark\.png)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.(html|php|xml|json|txt)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 0 seconds"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# Block direct access to sensitive file types if ever uploaded by mistake
+<FilesMatch "\.(env|sql|md|log|bak)$">
+  Require all denied
+</FilesMatch>

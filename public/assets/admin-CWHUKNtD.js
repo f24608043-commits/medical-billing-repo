@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cx0BB4qO.js";import{T as t}from"./index-ByjNm8XT.js";var n=e(),r=()=>(0,n.jsx)(t,{});export{r as component};

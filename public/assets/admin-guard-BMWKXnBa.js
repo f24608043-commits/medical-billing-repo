@@ -1,0 +1,1 @@
+import{m as e}from"./lazyRouteComponent-BRMqIlWm.js";import{b as t}from"./useQuery-Bgrt--g_.js";async function n(){let{data:n}=await(await t()).auth.getUser();if(!n.user)throw e({to:`/admin/login/`});let{data:r}=await(await t()).rpc(`has_role`,{_user_id:n.user.id,_role:`admin`});return{email:n.user.email??``,isAdmin:!!r}}export{n as t};
