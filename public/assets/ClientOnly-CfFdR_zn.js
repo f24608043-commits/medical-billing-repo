@@ -1,1 +1,0 @@
-import{i as e,t}from"./jsx-runtime-Cx0BB4qO.js";import{t as n}from"./react-DcbZhysA.js";var r=`__root__`,i=e(n(),1),a=t(),o=()=>!0,s=()=>!1;function c({children:e,fallback:t=null}){return(0,a.jsx)(i.Fragment,{children:l()?e:t})}function l(e=!0){return i.useSyncExternalStore(u,o,e?s:o)}function u(){return()=>{}}export{l as n,r,c as t};

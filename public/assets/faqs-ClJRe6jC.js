@@ -1,1 +1,0 @@
-function e(e){return Array.isArray(e)?e.map(e=>e&&typeof e==`object`?e:{}).map(e=>({question:String(e.question??``).trim(),answer:String(e.answer??``).trim()})).filter(e=>e.question&&e.answer):[]}export{e as t};
